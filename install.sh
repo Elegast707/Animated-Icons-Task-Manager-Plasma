@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
 if ! command -v kpackagetool6 >/dev/null 2>&1; then
-    echo "kpackagetool6 not found. On openSUSE: sudo zypper in kpackage" >&2
+    echo "kpackagetool6 not found. On openSUSE: sudo zypper in kf6-kpackage" >&2
     exit 1
 fi
 

@@ -19,7 +19,7 @@ Reference source: `plasma-desktop` tag `v6.8.3`, `applets/taskmanager/`, and
 | `QtQuick`, `QtQuick.Layouts`, `QtQuick.Controls` | Qt | everything |
 | `org.kde.plasma.plasmoid`, `org.kde.plasma.core`, `org.kde.plasma.components` | Plasma | applet root, config, labels |
 | `org.kde.kirigami` | KF | icons, units, theme |
-| `org.kde.ksvg` | KF | task frame and running/active indicators from the Plasma theme |
+| `org.kde.ksvg` | KF | not used yet; maybe later for theme-drawn indicators |
 | `org.kde.taskmanager` | libtaskmanager (plasma-workspace) | `TasksModel`, `VirtualDesktopInfo`, `ActivityInfo`, `ScreencastingRequest` |
 | `org.kde.plasma.extras` | Plasma | context menu (`PlasmaExtras.Menu`) – later PR |
 | `org.kde.pipewire` | kpipewire | Wayland window thumbnails – later PR |
@@ -34,6 +34,10 @@ sections will be missing unless we later decide to add a small C++ plugin.
 `org.kde.taskmanager` is public but KDE doesn't promise it's stable for third parties. `main.qml`
 therefore creates the `TasksModel` at runtime with `Qt.createQmlObject` inside `try/catch`. If the
 module is missing or renamed, the widget shows a readable error and logs it, instead of going blank.
+
+`TaskManagerView.qml` is the only file that imports `org.kde.taskmanager` (plus `Task.qml`,
+`ContextMenu.qml` and `code/TaskTools.js`, which it loads). `main.qml` loads it with
+`Qt.createComponent` and shows `errorString()` if that fails.
 
 Logic reused from the stock applet (GPL-2.0-or-later, credited in file headers): `TaskTools.js`
 (activate/minimize logic, task frame SVG prefixes), parts of `LayoutMetrics.js`, `MouseHandler.qml`
@@ -79,6 +83,21 @@ No `Layout` reflow happens, and implicit sizes stay constant.
 The scale origin is the edge facing the screen edge, so icons grow away from the screen:
 `BottomEdge → Item.Bottom`, `TopEdge → Item.Top`, `LeftEdge → Item.Left`, `RightEdge → Item.Right`.
 For vertical panels the same maths runs along y.
+
+### Placement across the panel (implemented in 0.1.0)
+
+```
+indicatorRoom = dotSize + 2·2                 (dotSize = max(3, round(S/14)))
+roomAcross    = thickness − indicatorRoom − 2
+S_thick       = min(S_config, roomAcross)                      // never larger than the panel
+M             = limitZoomToPanel ? clamp(roomAcross / S_thick, 1, M_config) : M_config
+edgeRoom      = max(indicatorRoom, (thickness − S·M) / 2)      // screen edge → icon base
+```
+
+The indicator dots sit in the `indicatorRoom` strip at the screen edge and don't move or scale.
+If the panel gives the widget less length than it asked for, `S` and the spacing shrink by
+`length / preferredLength`. `preferredLength` is computed from `S_thick`, not from the shrunk size,
+so there is no layout loop.
 
 ## 6. Layout mode "Icons overlap" (default)
 
@@ -140,7 +159,23 @@ work around it with extra windows. Consequences:
 - To verify in the MVP on a **floating** panel: does a zoomed icon get cut at the visible panel
   background, or can it extend into the floating gap? This decides the recommended thickness.
 
-## 9. Features and PR plan
+## 9. Testing without Plasma
+
+`tests/mocks/` contains tiny QML stand-ins for `org.kde.plasma.plasmoid`, `org.kde.plasma.core`,
+`org.kde.kirigami` and `org.kde.taskmanager` (a `ListModel` with the `TasksModel` methods the
+widget calls, logging every request). `tests/tst_view.qml` loads the real view against them and
+checks, with any QML warning counting as a failure:
+
+- slot geometry and `preferredLength` never change while hovering ("Icons overlap" invariant);
+- the hovered icon has the maximum zoom and the highest `z`, and the falloff is symmetric;
+- halfway between two icons both get the same zoom (continuous tracking);
+- on leave the curve shrinks in place (cursor kept, `hoverAmount` → 0);
+- clicks, middle-click, Shift+click and drag-reorder call the right `TasksModel` methods.
+
+One difference from the real model: the mock's `move()` re-creates delegates, while the real
+`TasksModel` emits `rowsMoved` and keeps the dragged delegate. The drag test accounts for this.
+
+## 10. Features and PR plan
 
 1. Scaffolding (this PR).
 2. MVP: launchers + running tasks (`TasksModel`), click to activate/minimize, middle-click for a

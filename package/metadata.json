@@ -14,7 +14,7 @@
         "Id": "io.github.elegast707.parabolictasks",
         "License": "GPL-2.0+",
         "Name": "Parabolic Task Manager",
-        "Version": "0.0.1",
+        "Version": "0.1.0",
         "Website": "https://github.com/Elegast707/Animated-Icons-Task-Manager-Plasma"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
