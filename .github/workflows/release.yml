@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate metadata.json
+        run: .github/scripts/check-metadata.sh
+
+      - name: Check tag matches metadata version
+        id: meta
+        run: |
+          id="$(jq -r .KPlugin.Id package/metadata.json)"
+          version="$(jq -r .KPlugin.Version package/metadata.json)"
+          if [[ "${GITHUB_REF_NAME}" != "v${version}" ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match metadata.json version ${version} (expected v${version})"
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build .plasmoid
+        id: build
+        run: |
+          file="${{ steps.meta.outputs.id }}-${{ steps.meta.outputs.version }}.plasmoid"
+          # metadata.json must sit at the root of the archive
+          (cd package && zip -r -X "../$file" . -x '*.swp' -x '*~')
+          unzip -l "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          version="${{ steps.meta.outputs.version }}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [[ ! -s notes.md ]]; then
+            echo "See CHANGELOG.md." > notes.md
+          fi
+          cat notes.md
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "${{ steps.build.outputs.file }}" \
+            --title "${GITHUB_REF_NAME}" \
+            --notes-file notes.md \
+            --verify-tag
