@@ -7,8 +7,10 @@ neighbours grow less with a smooth falloff that follows the cursor continuously.
 ![Demo](docs/demo.gif)
 <!-- TODO: record docs/demo.gif once the MVP works -->
 
-> **Status:** early development. The current `main` branch is scaffolding only; see the open pull
-> requests for progress and [`docs/DESIGN.md`](docs/DESIGN.md) for how it works.
+> **Status:** early development (0.1.0). Working: launchers, running windows, parabolic zoom in
+> "Icons overlap" mode, a minimal context menu. Coming: "Dock widens" mode, full context menu,
+> thumbnails, more settings, tested vertical panels. See [`docs/DESIGN.md`](docs/DESIGN.md) for
+> how it works.
 
 Plugin ID: `io.github.elegast707.parabolictasks`. It installs **next to** the stock task manager and
 doesn't replace it.
@@ -64,10 +66,24 @@ _(Details and screenshots will follow with the corresponding PRs.)_
 | Zoom spread | 2.5 | How far the zoom reaches, in icon widths, from the cursor. |
 | Animation duration | 150 ms | How fast the zoom eases in on enter and out on leave. |
 | Icon size | 44 px | Base (unzoomed) icon size. Keep it below the panel thickness. |
-| Zoom layout mode | Icons overlap | **Icons overlap**: fixed row, icons scale in place and overlap. **Dock widens**: icons push each other apart, row grows around the cursor. |
+| Spacing | 4 px | Gap between icons. |
+| Keep zoomed icons inside the panel | on | Lowers the zoom (and if needed the icon size) so a zoomed icon always fits in the panel's thickness. Turn off to see what happens on your panel. |
+| Zoom layout mode | Icons overlap | **Icons overlap**: fixed row, icons scale in place and overlap. **Dock widens** _(next version)_: icons push each other apart, row grows around the cursor. |
 
 Plus the useful stock options: show only tasks from the current desktop/screen/activity, grouping,
-sort mode, spacing. _(Added in later PRs.)_
+sort mode. They already work with the stock defaults (current desktop and activity only, grouped
+by app, manual sorting); their settings page comes in a later PR.
+
+### Mouse
+
+| Action | Result |
+|---|---|
+| Left click | Start a launcher, activate a window, or minimize it if it's already active. On a group, cycle through its windows. |
+| Middle click / Shift + left click | Open a new instance. |
+| Right click | Context menu: Open New Window, Pin/Unpin, Minimize, Maximize, Configure, Close. |
+| Drag an icon | Reorder (manual sorting). Pinned launchers keep the new order. |
+| Drop a `.desktop` file | Pin it as a launcher. |
+| Drop other files on an icon | Open them with that application. |
 
 ## Testing and debugging
 
@@ -83,6 +99,12 @@ Follow the plasmashell log live:
 journalctl --user -f -t plasmashell
 ```
 
+Only this widget's messages (they're prefixed with `parabolictasks`, plus QML errors that name its files):
+
+```bash
+journalctl --user -b -t plasmashell --no-pager | grep -iE 'parabolictasks|qml' | tail -n 50
+```
+
 Or run plasmashell in a terminal to see QML errors directly (Ctrl+C, then
 `systemctl --user start plasma-plasmashell` to go back to normal):
 
@@ -90,9 +112,19 @@ Or run plasmashell in a terminal to see QML errors directly (Ctrl+C, then
 plasmashell --replace
 ```
 
+### Automated tests
+
+`tests/run-tests.sh` runs the zoom maths unit tests and an integration test that loads the real
+`TaskManagerView.qml` and `Task.qml` against small mock versions of the KDE modules
+(`tests/mocks/`, test-only, not installed), with simulated hover, clicks and drags. It needs
+`qmltestrunner` (on Tumbleweed, find the package with `zypper se --provides qmltestrunner`) and runs headless.
+CI runs it on every PR. Screenshots of a few hover states end up in `build/screenshots/`.
+
 ## Known limitations
 
 - Zoomed icons can't extend past the panel (Wayland clipping, see above).
+- 0.1.0: only "Icons overlap" mode; horizontal panels are the tested case (vertical panels use the
+  same code but are untested); tooltips show the app name only.
 - Context menu: no jump lists, "Places" or "Recent documents". In the stock applet those come from
   C++ code that is compiled into the stock applet itself, and this widget is pure QML.
 - Uses the public `org.kde.taskmanager` QML module, which KDE doesn't guarantee to be stable for
