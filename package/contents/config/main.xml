@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 Elegast707
+    SPDX-License-Identifier: GPL-2.0-or-later
+-->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+
+  <group name="Zoom">
+    <entry name="zoomEnabled" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="maxZoom" type="Double">
+      <default>1.6</default>
+      <min>1.0</min>
+      <max>2.5</max>
+    </entry>
+    <entry name="zoomSpread" type="Double">
+      <label>Radius of the zoom falloff, in icon widths</label>
+      <default>2.5</default>
+      <min>1.0</min>
+      <max>6.0</max>
+    </entry>
+    <entry name="animationDuration" type="Int">
+      <label>Ease in/out duration in milliseconds</label>
+      <default>150</default>
+      <min>0</min>
+      <max>1000</max>
+    </entry>
+    <entry name="iconSize" type="Int">
+      <label>Base (unzoomed) icon size in pixels</label>
+      <default>44</default>
+      <min>16</min>
+      <max>256</max>
+    </entry>
+    <entry name="layoutMode" type="Enum">
+      <choices>
+        <choice name="Overlap"/>
+        <choice name="Widen"/>
+      </choices>
+      <default>0</default>
+    </entry>
+  </group>
+</kcfg>
