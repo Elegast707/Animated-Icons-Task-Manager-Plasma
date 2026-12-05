@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Elegast707"
+            }
+        ],
+        "BugReportUrl": "https://github.com/Elegast707/Animated-Icons-Task-Manager-Plasma/issues",
+        "Category": "Windows and Tasks",
+        "Description": "Icons-only task manager with macOS-style parabolic hover zoom",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-windows",
+        "Id": "io.github.elegast707.parabolictasks",
+        "License": "GPL-2.0+",
+        "Name": "Parabolic Task Manager",
+        "Version": "0.0.1",
+        "Website": "https://github.com/Elegast707/Animated-Icons-Task-Manager-Plasma"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.multitasking"
+    ]
+}

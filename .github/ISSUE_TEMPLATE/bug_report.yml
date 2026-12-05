@@ -1,0 +1,69 @@
+name: Bug report
+description: Something doesn't work or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please fill in every field: most task manager bugs depend on the exact Plasma/Qt version and the session type.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Screenshots/screen recordings help a lot.
+    validations:
+      required: true
+  - type: input
+    id: widget-version
+    attributes:
+      label: Widget version
+      description: From the release you installed, or the git commit/branch.
+      placeholder: "0.1.0 or commit abc1234"
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Plasma, KDE Frameworks and Qt versions
+      description: Paste the output of these three commands.
+      placeholder: |
+        plasmashell --version
+        kpackagetool6 --version
+        qmake6 -query QT_VERSION
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: session
+    attributes:
+      label: Session type
+      description: Run `echo $XDG_SESSION_TYPE` if unsure.
+      options:
+        - Wayland
+        - X11
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      placeholder: openSUSE Tumbleweed 20261201
+    validations:
+      required: true
+  - type: textarea
+    id: panel
+    attributes:
+      label: Panel and widget settings
+      description: Panel position (bottom/top/left/right), thickness, floating or not, width mode (fit content / fill width / custom), and the widget's zoom layout mode, max zoom and icon size.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: plasmashell log
+      description: |
+        Run `journalctl --user -b -t plasmashell --no-pager | grep -iE 'parabolictasks|qml|error|warning' | tail -n 100`
+        and paste the output. Or run `plasmashell --replace` in a terminal, reproduce the bug, and paste what it prints.
+      render: text
+    validations:
+      required: true

@@ -1,0 +1,17 @@
+# Build output
+*.plasmoid
+*.zip
+build/
+
+# Editors
+*~
+*.swp
+.*.swp
+.vscode/
+.idea/
+*.kate-swp
+.directory
+
+# qmlls / qmllint caches
+.qmlls.ini
+.qmllint.ini
